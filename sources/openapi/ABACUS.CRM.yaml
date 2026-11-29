@@ -5,7 +5,8 @@ info:
   description: >
     Abacus CRM entity API (partial OpenAPI used for NSwag generation).
     Includes V2026 additions: FreeFields on Subjects, SubjectSearch, Issues,
-    IssueTemplates, and NewsletterSubscribers. Derived from Abacus Neuerungen
+    IssueTemplates, and NewsletterSubscribers, plus the Newsletters entity
+    available in V2024-V2026. Derived from Abacus Neuerungen
     V2026 / API Hub catalogue (full Hub dump is session-bound and not scriptable).
 servers:
   - url: http://localhost
@@ -729,6 +730,58 @@ paths:
           description: Bad Request
         '500':
           description: Server Error
+  /Issues({id})/Description:
+    get:
+      summary: V2026 - Get an activity description stream
+      operationId: get_Issues_id_Description
+      tags: [14 Issues]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Successful
+          content:
+            text/html:
+              schema: { type: string }
+        "400": { description: Bad Request }
+        "500": { description: Server Error }
+  /Newsletters:
+    get:
+      summary: List newsletter definitions (V2024-V2026)
+      operationId: get_Newsletters
+      tags: [15 Newsletters]
+      parameters:
+        - $ref: "#/components/parameters/ODataFilter"
+        - $ref: "#/components/parameters/ODataSelect"
+        - $ref: "#/components/parameters/ODataTop"
+        - $ref: "#/components/parameters/ODataOrderBy"
+        - $ref: "#/components/parameters/ODataExpand"
+      responses:
+        "200":
+          description: Successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ODataCollection"
+        "400": { description: Bad Request }
+        "500": { description: Server Error }
+  /Newsletters({id}):
+    get:
+      summary: Get a newsletter definition by NewsletterId
+      operationId: get_Newsletters_id
+      tags: [15 Newsletters]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        "200": { description: Successful }
+        "400": { description: Bad Request }
+        "500": { description: Server Error }
   /NewsletterSubscribers:
     get:
       summary: V2026 - List newsletter subscribers
