@@ -11,6 +11,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      id-token: write
 
     steps:
       - name: Checkout
@@ -35,20 +36,26 @@ jobs:
 
       - name: Compute package version
         run: |
+          set -euo pipefail
+
           BASE_VERSION="$(grep -oPm1 '(?<=<VersionPrefix>)[^<]+' Directory.Build.props)"
           LAST_TAG="$(git tag --list 'v[0-9]*.[0-9]*.[0-9]*' --sort=-version:refname | head -n 1)"
 
           if [ -n "$LAST_TAG" ]; then
             VERSION="${LAST_TAG#v}"
             IFS='.' read -r MAJOR MINOR PATCH <<< "$VERSION"
-            VERSION="${MAJOR}.${MINOR}.$((PATCH + 1))"
+            CANDIDATE="${MAJOR}.${MINOR}.$((PATCH + 1))"
           else
-            VERSION="$BASE_VERSION"
+            CANDIDATE="$BASE_VERSION"
           fi
 
-          echo "PACKAGE_VERSION=$VERSION" >> "$GITHUB_ENV"
+          # Prefer the higher of VersionPrefix and last_tag+1 (SemVer via sort -V).
+          # Example: Base=0.1.0, last tag v0.0.5 → candidate 0.0.6 → publish 0.1.0.
+          PACKAGE_VERSION="$(printf '%s\n%s\n' "$BASE_VERSION" "$CANDIDATE" | sort -V | tail -n 1)"
+
+          echo "PACKAGE_VERSION=$PACKAGE_VERSION" >> "$GITHUB_ENV"
           echo "PACK_DIR=./artifacts/${{ github.run_id }}.${{ github.run_attempt }}" >> "$GITHUB_ENV"
-          echo "Using package version: $VERSION"
+          echo "Base VersionPrefix=$BASE_VERSION last_tag=${LAST_TAG:-<none>} candidate=$CANDIDATE → $PACKAGE_VERSION"
 
       - name: Pack
         run: |
@@ -57,52 +64,60 @@ jobs:
           dotnet pack ABACUS.slnx -c Release --no-build -o "${{ env.PACK_DIR }}" /p:PackageVersion=${{ env.PACKAGE_VERSION }}
           ls -la "${{ env.PACK_DIR }}"
 
+      - name: NuGet login (OIDC → temporary API key)
+        id: nuget-login
+        uses: NuGet/login@v1
+        with:
+          # nuget.org profile name (NOT email). Set repo secret NUGET_USER.
+          user: ${{ secrets.NUGET_USER }}
+
       - name: Push to NuGet
         env:
-          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+          NUGET_API_KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
         run: |
-          if [ -n "$NUGET_API_KEY" ]; then
-            shopt -s nullglob
+          set -euo pipefail
+          shopt -s nullglob
 
-            for package in "${{ env.PACK_DIR }}"/*.nupkg; do
-              dotnet nuget push "$package" --no-symbols --skip-duplicate -k "$NUGET_API_KEY" -s https://api.nuget.org/v3/index.json
-            done
-
-            for symbols_package in "${{ env.PACK_DIR }}"/*.snupkg; do
-              attempt=1
-              max_attempts=5
-
-              while true; do
-                if dotnet nuget push "$symbols_package" --skip-duplicate -k "$NUGET_API_KEY" -s https://api.nuget.org/v3/index.json; then
-                  break
-                fi
-
-                if [ "$attempt" -ge "$max_attempts" ]; then
-                  exit 1
-                fi
-
-                sleep_seconds=$((attempt * 15))
-                echo "Retrying symbol push for $symbols_package in ${sleep_seconds}s..."
-                sleep "$sleep_seconds"
-                attempt=$((attempt + 1))
-              done
-            done
+          if [ -z "${NUGET_API_KEY:-}" ]; then
+            echo "NuGet/login did not return NUGET_API_KEY"
+            exit 1
           fi
+
+          for package in "${{ env.PACK_DIR }}"/*.nupkg; do
+            dotnet nuget push "$package" --no-symbols --skip-duplicate -k "$NUGET_API_KEY" -s https://api.nuget.org/v3/index.json
+          done
+
+          for symbols_package in "${{ env.PACK_DIR }}"/*.snupkg; do
+            attempt=1
+            max_attempts=5
+
+            while true; do
+              if dotnet nuget push "$symbols_package" --skip-duplicate -k "$NUGET_API_KEY" -s https://api.nuget.org/v3/index.json; then
+                break
+              fi
+
+              if [ "$attempt" -ge "$max_attempts" ]; then
+                exit 1
+              fi
+
+              sleep_seconds=$((attempt * 15))
+              echo "Retrying symbol push for $symbols_package in ${sleep_seconds}s..."
+              sleep "$sleep_seconds"
+              attempt=$((attempt + 1))
+            done
+          done
 
       - name: Tag release
-        env:
-          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
         run: |
-          if [ -n "$NUGET_API_KEY" ]; then
-            TAG="v${{ env.PACKAGE_VERSION }}"
+          set -euo pipefail
+          TAG="v${{ env.PACKAGE_VERSION }}"
 
-            if git rev-parse "$TAG" >/dev/null 2>&1; then
-              echo "Tag $TAG already exists"
-              exit 0
-            fi
-
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git tag "$TAG"
-            git push origin "$TAG"
+          if git rev-parse "$TAG" >/dev/null 2>&1; then
+            echo "Tag $TAG already exists"
+            exit 0
           fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag "$TAG"
+          git push origin "$TAG"
