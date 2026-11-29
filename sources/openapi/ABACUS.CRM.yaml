@@ -1,15 +1,21 @@
 ﻿openapi: 3.0.0
 info:
   title: CRM
-  version: 1.0.0
-  description: ''
+  version: 2026.0.0
+  description: >
+    Abacus CRM entity API (partial OpenAPI used for NSwag generation).
+    Includes V2026 additions: FreeFields on Subjects, SubjectSearch, Issues,
+    IssueTemplates, and NewsletterSubscribers. Derived from Abacus Neuerungen
+    V2026 / API Hub catalogue (full Hub dump is session-bound and not scriptable).
 servers:
   - url: http://localhost
 paths:
   /Subjects:
     post:
       summary: 1.10 - Create subject with address & communication data
-      description: ''
+      description: >
+        Request body may include FreeFields (V2026 ComplexType for ASI free fields)
+        in addition to UserFields and nested address/communication data.
       operationId: post_Subjects
       tags:
         - 1 Subjects
@@ -24,11 +30,11 @@ paths:
         content:
           application/json:
             schema:
-              type: object
-              additionalProperties: true
+              $ref: '#/components/schemas/SubjectWrite'
     get:
       summary: 1.2 - Show all subjects with the name "Musterfirma AG"
-      description: ''
+      description: >
+        List subjects. Select or expand FreeFields (V2026) for ASI free fields.
       operationId: get_Subjects
       tags:
         - 1 Subjects
@@ -110,7 +116,8 @@ paths:
           description: Server Error
     patch:
       summary: 1.13 - Edit name to subject
-      description: ''
+      description: >
+        Patch subject. FreeFields (V2026) may be included to update ASI free fields.
       operationId: patch_Subjects_id
       tags:
         - 1 Subjects
@@ -131,8 +138,7 @@ paths:
         content:
           application/json:
             schema:
-              type: object
-              additionalProperties: true
+              $ref: '#/components/schemas/SubjectWrite'
   /Addresses:
     get:
       summary: 2.1 - Show address of a subject
@@ -543,6 +549,269 @@ paths:
           description: Bad Request
         '500':
           description: Server Error
+  /SubjectSearch(SearchQuery={searchQuery}):
+    get:
+      summary: V2026 - Fuzzy full-text search for subjects
+      description: >
+        OData function SubjectSearch. Optional MaximumResults and SubjectType are
+        composed by the SDK facade into the function arguments
+        (e.g. SubjectType=ch.abacus.adre.SubjectType'Person').
+      operationId: get_SubjectSearch
+      tags:
+        - 12 SubjectSearch
+      parameters:
+        - in: path
+          name: searchQuery
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Successful
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ODataCollection'
+        '400':
+          description: Bad Request
+        '500':
+          description: Server Error
+  /IssueTemplates:
+    get:
+      summary: V2026 - List activity templates (readonly)
+      description: >
+        Read IssueTemplates to obtain TemplateId values required when creating Issues.
+      operationId: get_IssueTemplates
+      tags:
+        - 13 IssueTemplates
+      parameters:
+        - $ref: '#/components/parameters/ODataFilter'
+        - $ref: '#/components/parameters/ODataSelect'
+        - $ref: '#/components/parameters/ODataTop'
+        - $ref: '#/components/parameters/ODataOrderBy'
+        - $ref: '#/components/parameters/ODataExpand'
+      responses:
+        '200':
+          description: Successful
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ODataCollection'
+        '400':
+          description: Bad Request
+        '500':
+          description: Server Error
+  /IssueTemplates({id}):
+    get:
+      summary: V2026 - Get an activity template by id
+      description: ''
+      operationId: get_IssueTemplates_id
+      tags:
+        - 13 IssueTemplates
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Successful
+        '400':
+          description: Bad Request
+        '500':
+          description: Server Error
+  /Issues:
+    get:
+      summary: V2026 - List activities
+      description: ''
+      operationId: get_Issues
+      tags:
+        - 14 Issues
+      parameters:
+        - $ref: '#/components/parameters/ODataFilter'
+        - $ref: '#/components/parameters/ODataSelect'
+        - $ref: '#/components/parameters/ODataTop'
+        - $ref: '#/components/parameters/ODataOrderBy'
+        - $ref: '#/components/parameters/ODataExpand'
+      responses:
+        '200':
+          description: Successful
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ODataCollection'
+        '400':
+          description: Bad Request
+        '500':
+          description: Server Error
+    post:
+      summary: V2026 - Create an activity from a template
+      description: >
+        TemplateId is required. Example body:
+        { "TemplateId": "<guid>", "SubjectText": "Betreff der Aktivität" }.
+      operationId: post_Issues
+      tags:
+        - 14 Issues
+      responses:
+        '200':
+          description: Successful
+        '400':
+          description: Bad Request
+        '500':
+          description: Server Error
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IssueWrite'
+  /Issues({id}):
+    get:
+      summary: V2026 - Get an activity by id
+      description: ''
+      operationId: get_Issues_id
+      tags:
+        - 14 Issues
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Successful
+        '400':
+          description: Bad Request
+        '500':
+          description: Server Error
+    patch:
+      summary: V2026 - Patch an activity
+      description: ''
+      operationId: patch_Issues_id
+      tags:
+        - 14 Issues
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Successful
+        '400':
+          description: Bad Request
+        '500':
+          description: Server Error
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+    delete:
+      summary: V2026 - Delete an activity
+      description: ''
+      operationId: delete_Issues_id
+      tags:
+        - 14 Issues
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Successful
+        '400':
+          description: Bad Request
+        '500':
+          description: Server Error
+  /NewsletterSubscribers:
+    get:
+      summary: V2026 - List newsletter subscribers
+      description: >
+        Recipients for newsletter lists (A1732). Subscribe/unsubscribe via POST/DELETE.
+      operationId: get_NewsletterSubscribers
+      tags:
+        - 15 NewsletterSubscribers
+      parameters:
+        - $ref: '#/components/parameters/ODataFilter'
+        - $ref: '#/components/parameters/ODataSelect'
+        - $ref: '#/components/parameters/ODataTop'
+        - $ref: '#/components/parameters/ODataOrderBy'
+        - $ref: '#/components/parameters/ODataExpand'
+      responses:
+        '200':
+          description: Successful
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ODataCollection'
+        '400':
+          description: Bad Request
+        '500':
+          description: Server Error
+    post:
+      summary: V2026 - Subscribe a recipient to a newsletter list
+      description: ''
+      operationId: post_NewsletterSubscribers
+      tags:
+        - 15 NewsletterSubscribers
+      responses:
+        '200':
+          description: Successful
+        '400':
+          description: Bad Request
+        '500':
+          description: Server Error
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+  /NewsletterSubscribers({id}):
+    get:
+      summary: V2026 - Get a newsletter subscriber by id
+      description: ''
+      operationId: get_NewsletterSubscribers_id
+      tags:
+        - 15 NewsletterSubscribers
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Successful
+        '400':
+          description: Bad Request
+        '500':
+          description: Server Error
+    delete:
+      summary: V2026 - Unsubscribe / remove a newsletter subscriber
+      description: ''
+      operationId: delete_NewsletterSubscribers_id
+      tags:
+        - 15 NewsletterSubscribers
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Successful
+        '400':
+          description: Bad Request
+        '500':
+          description: Server Error
 
 components:
   parameters:
@@ -589,3 +858,34 @@ components:
         '@odata.nextLink':
           type: string
           nullable: true
+    FreeFields:
+      type: object
+      description: >
+        V2026 ComplexType on Subjects for ASI free fields (Freie Felder).
+        Property names follow the Abacus free-field identifiers of the mandant.
+      additionalProperties: true
+    SubjectWrite:
+      type: object
+      description: >
+        Subject create/patch payload. FreeFields (V2026) carry ASI free fields;
+        UserFields remain available for custom user fields.
+      additionalProperties: true
+      properties:
+        FreeFields:
+          $ref: '#/components/schemas/FreeFields'
+        UserFields:
+          type: object
+          additionalProperties: true
+    IssueWrite:
+      type: object
+      description: V2026 activity create payload (TemplateId required).
+      required:
+        - TemplateId
+      additionalProperties: true
+      properties:
+        TemplateId:
+          type: string
+          format: uuid
+        SubjectText:
+          type: string
+          description: Activity subject / Betreff.

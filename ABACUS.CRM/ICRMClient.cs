@@ -44,6 +44,7 @@ public interface ICRMClient : IAbacusModuleClient
 
     /// <summary>
     /// Creates a subject from a JSON-compatible payload.
+    /// Include <c>FreeFields</c> (V2026) for ASI free fields.
     /// </summary>
     Task<AbacusResponse<string>> CreateSubjectAsync(
         object payload,
@@ -61,6 +62,7 @@ public interface ICRMClient : IAbacusModuleClient
 
     /// <summary>
     /// Patches a subject.
+    /// Include <c>FreeFields</c> (V2026) for ASI free fields.
     /// </summary>
     Task<AbacusResponse<string>> PatchSubjectAsync(
         string id,
@@ -91,5 +93,105 @@ public interface ICRMClient : IAbacusModuleClient
     /// </summary>
     Task<ODataPage<JsonElement>> ListAddressesAsync(
         ODataQuery? query = null,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// V2026 fuzzy full-text search over subjects (<c>SubjectSearch</c> OData function).
+    /// </summary>
+    Task<ODataPage<JsonElement>> SearchSubjectsAsync(
+        SubjectSearchRequest request,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// V2026 fuzzy full-text search deserialized as <typeparamref name="T"/>.
+    /// </summary>
+    Task<ODataPage<T>> SearchSubjectsAsAsync<T>(
+        SubjectSearchRequest request,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Lists activity templates (V2026, readonly).
+    /// </summary>
+    Task<ODataPage<JsonElement>> ListIssueTemplatesAsync(
+        ODataQuery? query = null,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Gets an activity template by id (V2026).
+    /// </summary>
+    Task<AbacusResponse<JsonElement>> GetIssueTemplateAsync(
+        string id,
+        ODataQuery? query = null,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Lists activities / issues (V2026).
+    /// </summary>
+    Task<ODataPage<JsonElement>> ListIssuesAsync(
+        ODataQuery? query = null,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Gets an activity by id (V2026).
+    /// </summary>
+    Task<AbacusResponse<JsonElement>> GetIssueAsync(
+        string id,
+        ODataQuery? query = null,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Creates an activity. Payload must include <c>TemplateId</c> (V2026).
+    /// </summary>
+    Task<AbacusResponse<string>> CreateIssueAsync(
+        object payload,
+        string? prefer = null,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Patches an activity (V2026).
+    /// </summary>
+    Task<AbacusResponse<string>> PatchIssueAsync(
+        string id,
+        object payload,
+        string? prefer = null,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Deletes an activity (V2026).
+    /// </summary>
+    Task<AbacusResponse<string>> DeleteIssueAsync(
+        string id,
+        string? prefer = null,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Lists newsletter subscribers (V2026).
+    /// </summary>
+    Task<ODataPage<JsonElement>> ListNewsletterSubscribersAsync(
+        ODataQuery? query = null,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Gets a newsletter subscriber by id (V2026).
+    /// </summary>
+    Task<AbacusResponse<JsonElement>> GetNewsletterSubscriberAsync(
+        string id,
+        ODataQuery? query = null,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Subscribes a recipient to a newsletter list (V2026).
+    /// </summary>
+    Task<AbacusResponse<string>> CreateNewsletterSubscriberAsync(
+        object payload,
+        string? prefer = null,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Removes a newsletter subscriber (V2026).
+    /// </summary>
+    Task<AbacusResponse<string>> DeleteNewsletterSubscriberAsync(
+        string id,
+        string? prefer = null,
         CancellationToken cancellationToken = default);
 }

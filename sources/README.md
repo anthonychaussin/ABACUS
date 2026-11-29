@@ -33,6 +33,8 @@ Use [ABACUS.AccountsPayable.yaml](openapi/ABACUS.AccountsPayable.yaml) / [ABACUS
 
 Modules already curated for OData collections: AccountsPayable, AssetsLedger, AccountsReceivable, Finance, CRM, RealEstate, General, WebShop, ProductionPlanning, ProjectManagement, Salary, HumanResources, DossierFileUpload, UserDependentAuth.
 
+CRM V2026 curated additions (Neuerungen / Hub catalogue; full Hub dump still preferred when available): `FreeFields` on Subjects, `SubjectSearch`, `IssueTemplates`, `Issues`, `NewsletterSubscribers`.
+
 ## Notes
 
 - Prefer the full Hub catalog over Insomnia example collections.

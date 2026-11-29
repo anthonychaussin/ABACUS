@@ -74,4 +74,104 @@ public sealed class CRMClientTests
         Assert.Equal("{\"error\":\"invalid\"}", exception.ResponseBody);
         Assert.Equal(["trace-crm"], exception.Headers["X-Trace-Id"]);
     }
+
+    [Fact]
+    public async Task SearchSubjectsAsync_BuildsODataFunctionPath()
+    {
+        using var handler = new CapturingHttpMessageHandler((_, _) =>
+            new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StringContent("""{"value":[{"Name":"Swisscom AG"}]}""", Encoding.UTF8, "application/json"),
+            });
+        using var httpClient = new HttpClient(handler) { BaseAddress = new Uri("https://example.invalid") };
+        var client = new CRMClient(httpClient);
+
+        var page = await client.SearchSubjectsAsync(new SubjectSearchRequest("Swiss")
+        {
+            MaximumResults = 10,
+            SubjectType = "Person",
+        });
+
+        Assert.Equal(
+            "/SubjectSearch(SearchQuery='Swiss',MaximumResults=10,SubjectType=ch.abacus.adre.SubjectType'Person')",
+            handler.Requests[0].RequestUri?.PathAndQuery);
+        Assert.Equal("Swisscom AG", Assert.Single(page.Value).GetProperty("Name").GetString());
+    }
+
+    [Fact]
+    public void SubjectSearchRequest_EscapesODataQuotes()
+    {
+        var path = new SubjectSearchRequest("O'Brien").ToODataPath();
+        Assert.Equal("/SubjectSearch(SearchQuery='O''Brien')", path);
+    }
+
+    [Fact]
+    public async Task CreateIssueAsync_PostsTemplatePayload()
+    {
+        using var handler = new CapturingHttpMessageHandler();
+        using var httpClient = new HttpClient(handler) { BaseAddress = new Uri("https://example.invalid") };
+        var client = new CRMClient(httpClient);
+
+        await client.CreateIssueAsync(new
+        {
+            TemplateId = "a3814d58-bdc3-3fee-6d5f-bbf999b07abe",
+            SubjectText = "Betreff der Aktivität",
+        });
+
+        var request = Assert.Single(handler.Requests);
+        Assert.Equal(HttpMethod.Post, request.Method);
+        Assert.Equal("/Issues", request.RequestUri?.AbsolutePath);
+        Assert.Contains("TemplateId", request.Body);
+        Assert.Contains("Betreff", request.Body);
+    }
+
+    [Fact]
+    public async Task ListIssueTemplatesAsync_HitsCollection()
+    {
+        using var handler = new CapturingHttpMessageHandler((_, _) =>
+            new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StringContent("""{"value":[{"Id":"t1"}]}""", Encoding.UTF8, "application/json"),
+            });
+        using var httpClient = new HttpClient(handler) { BaseAddress = new Uri("https://example.invalid") };
+        var client = new CRMClient(httpClient);
+
+        await client.ListIssueTemplatesAsync(ODataQuery.Create().Top(5));
+
+        Assert.Equal("/IssueTemplates?$top=5", handler.Requests[0].RequestUri?.PathAndQuery);
+    }
+
+    [Fact]
+    public async Task CreateSubjectAsync_SendsFreeFields()
+    {
+        using var handler = new CapturingHttpMessageHandler();
+        using var httpClient = new HttpClient(handler) { BaseAddress = new Uri("https://example.invalid") };
+        var client = new CRMClient(httpClient);
+
+        await client.CreateSubjectAsync(new
+        {
+            Name = "Acme",
+            FreeFields = new { Field1 = "value" },
+        });
+
+        Assert.Contains("\"FreeFields\"", handler.Requests[0].Body);
+        Assert.Contains("\"Field1\":\"value\"", handler.Requests[0].Body);
+    }
+
+    [Fact]
+    public async Task NewsletterSubscriber_CreateAndDelete_UseExpectedPaths()
+    {
+        using var handler = new CapturingHttpMessageHandler();
+        using var httpClient = new HttpClient(handler) { BaseAddress = new Uri("https://example.invalid") };
+        var client = new CRMClient(httpClient);
+
+        await client.CreateNewsletterSubscriberAsync(new { Email = "a@b.c" });
+        await client.DeleteNewsletterSubscriberAsync("sub-1");
+
+        Assert.Equal(2, handler.Requests.Count);
+        Assert.Equal(HttpMethod.Post, handler.Requests[0].Method);
+        Assert.Equal("/NewsletterSubscribers", handler.Requests[0].RequestUri?.AbsolutePath);
+        Assert.Equal(HttpMethod.Delete, handler.Requests[1].Method);
+        Assert.Equal("/NewsletterSubscribers(sub-1)", handler.Requests[1].RequestUri?.AbsolutePath);
+    }
 }
