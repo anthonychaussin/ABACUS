@@ -159,8 +159,31 @@ Depassement = HTTP 429 (gere par `AbacusRateLimitHandler`). Une reponse liste au
 Details : [resilience.md](resilience.md) (429 vs 5xx, Prefer, `$batch`, journalisation, erreurs OData).
 Observabilite : [observability.md](observability.md).
 
+## CRM V2026 (facade)
+
+```csharp
+// Fuzzy search (OData function SubjectSearch)
+var hits = await crm.SearchSubjectsAsync(new SubjectSearchRequest("Swiss")
+{
+    MaximumResults = 10,
+    SubjectType = "Person", // -> ch.abacus.adre.SubjectType'Person'
+});
+
+// Activities: resolve a template, then create an issue
+var templates = await crm.ListIssueTemplatesAsync();
+await crm.CreateIssueAsync(new { TemplateId = "<guid>", SubjectText = "Betreff" });
+
+// Newsletter list recipients (A1732)
+await crm.CreateNewsletterSubscriberAsync(payload);
+await crm.DeleteNewsletterSubscriberAsync(id);
+
+// FreeFields (ASI) on Subjects create/patch
+await crm.CreateSubjectAsync(new { Name = "Acme", FreeFields = new { Field1 = "x" } });
+```
+
 ## Limites actuelles du SDK
 
 - Les listes typées (`List*AsAsync<T>`) existent pour AP/AR ; les DTOs Hub complets restent a generer hors SDK.
 - Les OpenAPI dans `sources/openapi` restent partiels : reimporte le catalogue API Hub via `scripts/import-openapi.ps1` quand tu as un dump complet.
+- CRM V2026 (SubjectSearch, Issues, IssueTemplates, NewsletterSubscribers, FreeFields) est wrappe ; Banking / Service Management V2026 n'ont pas encore de module dans ce depot.
 - Valide les appels critiques contre ton environnement ABACUS.

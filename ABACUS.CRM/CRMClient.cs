@@ -129,4 +129,122 @@ public sealed class CRMClient : ICRMClient
         ODataQuery? query = null,
         CancellationToken cancellationToken = default) =>
         AbacusHttp.GetODataPageAsync<JsonElement>(_httpClient, "/Addresses", query, cancellationToken: cancellationToken);
+
+    /// <inheritdoc />
+    public Task<ODataPage<JsonElement>> SearchSubjectsAsync(
+        SubjectSearchRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return AbacusODataEntity.ListAsync(_httpClient, request.ToODataPath(), query: null, cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public Task<ODataPage<T>> SearchSubjectsAsAsync<T>(
+        SubjectSearchRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return AbacusODataEntity.ListAsync<T>(_httpClient, request.ToODataPath(), query: null, cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public Task<ODataPage<JsonElement>> ListIssueTemplatesAsync(
+        ODataQuery? query = null,
+        CancellationToken cancellationToken = default) =>
+        AbacusODataEntity.ListAsync(_httpClient, "/IssueTemplates", query, cancellationToken);
+
+    /// <inheritdoc />
+    public Task<AbacusResponse<JsonElement>> GetIssueTemplateAsync(
+        string id,
+        ODataQuery? query = null,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(id);
+        return AbacusODataEntity.GetAsync(_httpClient, $"/IssueTemplates({id})", query, cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public Task<ODataPage<JsonElement>> ListIssuesAsync(
+        ODataQuery? query = null,
+        CancellationToken cancellationToken = default) =>
+        AbacusODataEntity.ListAsync(_httpClient, "/Issues", query, cancellationToken);
+
+    /// <inheritdoc />
+    public Task<AbacusResponse<JsonElement>> GetIssueAsync(
+        string id,
+        ODataQuery? query = null,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(id);
+        return AbacusODataEntity.GetAsync(_httpClient, $"/Issues({id})", query, cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public Task<AbacusResponse<string>> CreateIssueAsync(
+        object payload,
+        string? prefer = null,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(payload);
+        return AbacusODataEntity.CreateAsync(_httpClient, "/Issues", payload, prefer, cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public Task<AbacusResponse<string>> PatchIssueAsync(
+        string id,
+        object payload,
+        string? prefer = null,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(id);
+        ArgumentNullException.ThrowIfNull(payload);
+        return AbacusODataEntity.PatchAsync(_httpClient, $"/Issues({id})", payload, prefer, cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public Task<AbacusResponse<string>> DeleteIssueAsync(
+        string id,
+        string? prefer = null,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(id);
+        return AbacusODataEntity.DeleteAsync(_httpClient, $"/Issues({id})", prefer, cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public Task<ODataPage<JsonElement>> ListNewsletterSubscribersAsync(
+        ODataQuery? query = null,
+        CancellationToken cancellationToken = default) =>
+        AbacusODataEntity.ListAsync(_httpClient, "/NewsletterSubscribers", query, cancellationToken);
+
+    /// <inheritdoc />
+    public Task<AbacusResponse<JsonElement>> GetNewsletterSubscriberAsync(
+        string id,
+        ODataQuery? query = null,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(id);
+        return AbacusODataEntity.GetAsync(_httpClient, $"/NewsletterSubscribers({id})", query, cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public Task<AbacusResponse<string>> CreateNewsletterSubscriberAsync(
+        object payload,
+        string? prefer = null,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(payload);
+        return AbacusODataEntity.CreateAsync(_httpClient, "/NewsletterSubscribers", payload, prefer, cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public Task<AbacusResponse<string>> DeleteNewsletterSubscriberAsync(
+        string id,
+        string? prefer = null,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(id);
+        return AbacusODataEntity.DeleteAsync(_httpClient, $"/NewsletterSubscribers({id})", prefer, cancellationToken);
+    }
 }
