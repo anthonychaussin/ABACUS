@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Publish workflow uses NuGet.org Trusted Publishing (OIDC via `NuGet/login`); no long-lived `NUGET_API_KEY` for push.
 - Package version is `max(VersionPrefix, last_tag+1)` so a bumped `VersionPrefix` (e.g. `0.1.0`) wins over a patch bump from older tags.
+- `NuGet/login` `user` defaults to `anthonychaussin` (optional override via Actions variable `NUGET_USER`) so an empty secret no longer omits the required input.
 
 ## [0.1.0] - 2026-11-29
 

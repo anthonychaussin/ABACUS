@@ -68,8 +68,11 @@ jobs:
         id: nuget-login
         uses: NuGet/login@v1
         with:
-          # nuget.org profile name (NOT email). Set repo secret NUGET_USER.
-          user: ${{ secrets.NUGET_USER }}
+          # nuget.org profile name (NOT email). Hardcoded because an empty
+          # secrets.NUGET_USER makes Actions omit the input entirely
+          # ("Input required and not supplied: user"). Override via repo
+          # variable NUGET_USER if the profile name ever changes.
+          user: ${{ vars.NUGET_USER != '' && vars.NUGET_USER || 'anthonychaussin' }}
 
       - name: Push to NuGet
         env:
