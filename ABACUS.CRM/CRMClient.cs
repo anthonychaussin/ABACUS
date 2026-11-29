@@ -213,6 +213,33 @@ public sealed class CRMClient : ICRMClient
     }
 
     /// <inheritdoc />
+    public Task<AbacusResponse<string>> GetIssueDescriptionAsync(
+        string id,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(id);
+        return AbacusHttp.SendAsync(
+            _httpClient, HttpMethod.Get, $"/Issues({id})/Description",
+            payload: null, prefer: null, cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public Task<ODataPage<JsonElement>> ListNewslettersAsync(
+        ODataQuery? query = null,
+        CancellationToken cancellationToken = default) =>
+        AbacusODataEntity.ListAsync(_httpClient, "/Newsletters", query, cancellationToken);
+
+    /// <inheritdoc />
+    public Task<AbacusResponse<JsonElement>> GetNewsletterAsync(
+        string id,
+        ODataQuery? query = null,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(id);
+        return AbacusODataEntity.GetAsync(_httpClient, $"/Newsletters({id})", query, cancellationToken);
+    }
+
+    /// <inheritdoc />
     public Task<ODataPage<JsonElement>> ListNewsletterSubscribersAsync(
         ODataQuery? query = null,
         CancellationToken cancellationToken = default) =>
