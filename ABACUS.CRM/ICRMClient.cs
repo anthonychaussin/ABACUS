@@ -164,6 +164,22 @@ public interface ICRMClient : IAbacusModuleClient
         string? prefer = null,
         CancellationToken cancellationToken = default);
 
+    /// <summary>Gets the HTML description stream of an activity (V2026).</summary>
+    Task<AbacusResponse<string>> GetIssueDescriptionAsync(
+        string id,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>Lists newsletter definitions (available in V2024-V2026).</summary>
+    Task<ODataPage<JsonElement>> ListNewslettersAsync(
+        ODataQuery? query = null,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>Gets a newsletter definition by its <c>NewsletterId</c>.</summary>
+    Task<AbacusResponse<JsonElement>> GetNewsletterAsync(
+        string id,
+        ODataQuery? query = null,
+        CancellationToken cancellationToken = default);
+
     /// <summary>
     /// Lists newsletter subscribers (V2026).
     /// </summary>
