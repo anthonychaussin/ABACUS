@@ -174,4 +174,24 @@ public sealed class CRMClientTests
         Assert.Equal(HttpMethod.Delete, handler.Requests[1].Method);
         Assert.Equal("/NewsletterSubscribers(sub-1)", handler.Requests[1].RequestUri?.AbsolutePath);
     }
+
+    [Fact]
+    public async Task LatestNewsletterAndIssueStreamEndpoints_UseExpectedPaths()
+    {
+        using var handler = new CapturingHttpMessageHandler((_, _) =>
+            new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StringContent("{\"value\":[]}", Encoding.UTF8, "application/json"),
+            });
+        using var httpClient = new HttpClient(handler) { BaseAddress = new Uri("https://example.invalid") };
+        var client = new CRMClient(httpClient);
+
+        await client.ListNewslettersAsync(ODataQuery.Create().Top(10));
+        await client.GetNewsletterAsync("newsletter-1");
+        await client.GetIssueDescriptionAsync("issue-1");
+
+        Assert.Equal("/Newsletters?$top=10", handler.Requests[0].RequestUri?.PathAndQuery);
+        Assert.Equal("/Newsletters(newsletter-1)", handler.Requests[1].RequestUri?.AbsolutePath);
+        Assert.Equal("/Issues(issue-1)/Description", handler.Requests[2].RequestUri?.AbsolutePath);
+    }
 }
