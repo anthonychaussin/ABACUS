@@ -15,6 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `IssueTemplates` (list/get)
   - `Issues` (list/get/create/patch/delete)
   - `NewsletterSubscribers` (list/get/create/delete)
+  - `Newsletters` (list/get; available in V2024-V2026)
+  - `Issues({id})/Description` HTML stream retrieval
 - Unit tests covering the new CRM paths and OData function encoding.
 
 ### Notes
