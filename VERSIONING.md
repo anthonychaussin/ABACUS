@@ -32,6 +32,6 @@ This repository follows Semantic Versioning (SemVer): `MAJOR.MINOR.PATCH`.
 
 ## Required Metadata Before Public Release
 
-1. Replace `https://TODO-REPLACE.invalid/abacus-dotnet-sdk` in `Directory.Build.props` with the real repository URL.
+1. Keep `RepositoryUrl` / `PublishRepositoryUrl` correct in `Directory.Build.props` (SourceLink is provided by the .NET SDK).
 2. Keep `LICENSE` and `README.md` included in every package.
-3. Ensure SourceLink is valid for the target Git hosting provider (currently configured for GitHub).
+3. Packages target `net11.0`; consumers need a .NET 11+ runtime / TFM.

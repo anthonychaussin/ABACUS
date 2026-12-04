@@ -1,6 +1,6 @@
 # ABACUS
 
-SDK .NET modulaire pour l'API ABACUS.
+SDK .NET 11 modulaire pour l'API ABACUS.
 
 Le depot est organise par domaines metier. Chaque module embarque son client propre et depend de `ABACUS.CORE` pour la configuration HTTP, l'authentification et la gestion des erreurs.
 
