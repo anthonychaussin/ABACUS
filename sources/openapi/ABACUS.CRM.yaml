@@ -813,6 +813,110 @@ paths:
         '500':
           description: Server Error
 
+  /Newsletters:
+    get:
+      summary: V2026 - List newsletters
+      description: Newsletter lists from CRM program A1731.
+      operationId: get_Newsletters
+      tags:
+        - 16 Newsletters
+      parameters:
+        - $ref: '#/components/parameters/ODataFilter'
+        - $ref: '#/components/parameters/ODataSelect'
+        - $ref: '#/components/parameters/ODataTop'
+        - $ref: '#/components/parameters/ODataOrderBy'
+        - $ref: '#/components/parameters/ODataExpand'
+      responses:
+        '200':
+          description: Successful
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ODataCollection'
+        '400':
+          description: Bad Request
+        '500':
+          description: Server Error
+    post:
+      summary: V2026 - Create a newsletter
+      operationId: post_Newsletters
+      tags:
+        - 16 Newsletters
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        '200':
+          description: Successful
+        '400':
+          description: Bad Request
+        '500':
+          description: Server Error
+  /Newsletters({id}):
+    get:
+      summary: V2026 - Get a newsletter by id
+      operationId: get_Newsletters_id
+      tags:
+        - 16 Newsletters
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Successful
+        '400':
+          description: Bad Request
+        '500':
+          description: Server Error
+    patch:
+      summary: V2026 - Update a newsletter
+      operationId: patch_Newsletters_id
+      tags:
+        - 16 Newsletters
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        '200':
+          description: Successful
+        '400':
+          description: Bad Request
+        '500':
+          description: Server Error
+    delete:
+      summary: V2026 - Delete a newsletter
+      operationId: delete_Newsletters_id
+      tags:
+        - 16 Newsletters
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Successful
+        '400':
+          description: Bad Request
+        '500':
+          description: Server Error
+
 components:
   parameters:
     ODataFilter:

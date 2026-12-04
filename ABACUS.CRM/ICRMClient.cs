@@ -194,4 +194,34 @@ public interface ICRMClient : IAbacusModuleClient
         string id,
         string? prefer = null,
         CancellationToken cancellationToken = default);
+
+    /// <summary>Lists newsletter lists (V2026).</summary>
+    Task<ODataPage<JsonElement>> ListNewslettersAsync(
+        ODataQuery? query = null,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>Gets a newsletter list by id (V2026).</summary>
+    Task<AbacusResponse<JsonElement>> GetNewsletterAsync(
+        string id,
+        ODataQuery? query = null,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>Creates a newsletter list (V2026).</summary>
+    Task<AbacusResponse<string>> CreateNewsletterAsync(
+        object payload,
+        string? prefer = null,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>Updates a newsletter list (V2026).</summary>
+    Task<AbacusResponse<string>> PatchNewsletterAsync(
+        string id,
+        object payload,
+        string? prefer = null,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>Deletes a newsletter list (V2026).</summary>
+    Task<AbacusResponse<string>> DeleteNewsletterAsync(
+        string id,
+        string? prefer = null,
+        CancellationToken cancellationToken = default);
 }
