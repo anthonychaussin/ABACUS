@@ -11,9 +11,6 @@
     <ProjectReference Include="..\ABACUS.CORE\ABACUS.Core.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
-  </ItemGroup>
-  <ItemGroup>
     <None Include="lohn.png" Pack="true" PackagePath="\" />
   </ItemGroup>
 </Project>

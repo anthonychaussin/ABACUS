@@ -14,7 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `Microsoft.Extensions.*` aligned on 11.0.0; Core drops PackageReferences now provided by the .NET 11 shared framework (avoids NU1510), keeping `Microsoft.Extensions.Http`.
 - CI publish workflow uses `dotnet-version: 11.0.x`.
 - Test stack updated (`Microsoft.NET.Test.Sdk` 18.12.0, `xunit.runner.visualstudio` 4.0.1, `coverlet.collector` 10.1.1).
-- `Newtonsoft.Json` bumped to 13.0.4 on generated module clients.
+- NSwag clients generate with `/JsonLibrary:SystemTextJson`; `Newtonsoft.Json` package references removed from all modules.
+- Committed `**/Generated/*.g.cs` NSwag snapshots removed (regenerated into `obj/` at build time).
 - SourceLink packages removed; the .NET SDK embeds SourceLink when `PublishRepositoryUrl` is set.
 
 ### Fixed
