@@ -30,6 +30,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- CRM V2026 `Newsletters` CRUD facade, matching the active API Hub endpoint for newsletter lists.
+
 - CRM V2026 OpenAPI coverage and facade methods for:
   - `FreeFields` on `Subjects` (create/patch payloads)
   - `SubjectSearch` fuzzy lookup (`SearchSubjectsAsync` / `SubjectSearchRequest`)
