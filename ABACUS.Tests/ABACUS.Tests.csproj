@@ -35,6 +35,7 @@
     <ProjectReference Include="..\ABACUS.Testing\ABACUS.Testing.csproj" />
     <ProjectReference Include="..\ABACUS.HumanResources\ABACUS.HumanResources.csproj" />
     <ProjectReference Include="..\ABACUS.Salary\ABACUS.Salary.csproj" />
+    <ProjectReference Include="..\ABACUS.ServiceManagement\ABACUS.ServiceManagement.csproj" />
     <ProjectReference Include="..\ABACUS.ProjectManagement\ABACUS.ProjectManagement.csproj" />
     <ProjectReference Include="..\ABACUS.ProductionPlanning\ABACUS.ProductionPlanning.csproj" />
     <ProjectReference Include="..\ABACUS.DossierFileUpload\ABACUS.DossierFileUpload.csproj" />

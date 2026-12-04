@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <PackageId>AbacusBusinessSoftware.ServiceManagement</PackageId>
+    <Description>ABACUS Service Management SDK module for .NET.</Description>
+    <AssemblyName>ABACUS.ServiceManagement</AssemblyName>
+    <RootNamespace>ABACUS.ServiceManagement</RootNamespace>
+    <IsPackable>true</IsPackable>
+  </PropertyGroup>
+  <ItemGroup><ProjectReference Include="..\ABACUS.CORE\ABACUS.Core.csproj" /></ItemGroup>
+</Project>
