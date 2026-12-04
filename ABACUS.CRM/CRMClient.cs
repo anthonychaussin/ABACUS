@@ -247,4 +247,52 @@ public sealed class CRMClient : ICRMClient
         ArgumentException.ThrowIfNullOrWhiteSpace(id);
         return AbacusODataEntity.DeleteAsync(_httpClient, $"/NewsletterSubscribers({id})", prefer, cancellationToken);
     }
+
+    /// <inheritdoc />
+    public Task<ODataPage<JsonElement>> ListNewslettersAsync(
+        ODataQuery? query = null,
+        CancellationToken cancellationToken = default) =>
+        AbacusODataEntity.ListAsync(_httpClient, "/Newsletters", query, cancellationToken);
+
+    /// <inheritdoc />
+    public Task<AbacusResponse<JsonElement>> GetNewsletterAsync(
+        string id,
+        ODataQuery? query = null,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(id);
+        return AbacusODataEntity.GetAsync(_httpClient, $"/Newsletters({id})", query, cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public Task<AbacusResponse<string>> CreateNewsletterAsync(
+        object payload,
+        string? prefer = null,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(payload);
+        return AbacusODataEntity.CreateAsync(_httpClient, "/Newsletters", payload, prefer, cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public Task<AbacusResponse<string>> PatchNewsletterAsync(
+        string id,
+        object payload,
+        string? prefer = null,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(id);
+        ArgumentNullException.ThrowIfNull(payload);
+        return AbacusODataEntity.PatchAsync(_httpClient, $"/Newsletters({id})", payload, prefer, cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public Task<AbacusResponse<string>> DeleteNewsletterAsync(
+        string id,
+        string? prefer = null,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(id);
+        return AbacusODataEntity.DeleteAsync(_httpClient, $"/Newsletters({id})", prefer, cancellationToken);
+    }
 }
