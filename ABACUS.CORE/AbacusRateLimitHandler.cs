@@ -57,7 +57,7 @@ public sealed class AbacusRateLimitHandler : DelegatingHandler
             var delay = ResolveDelay(response, attempt);
             response.Dispose();
             response = null;
-            await Task.Delay(delay, cancellationToken).ConfigureAwait(false);
+            await Task.Delay(delay, _timeProvider, cancellationToken).ConfigureAwait(false);
         }
     }
 

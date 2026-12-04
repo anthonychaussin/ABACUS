@@ -59,12 +59,12 @@ public sealed class AbacusReadRetryHandler : DelegatingHandler
             }
             catch (HttpRequestException) when (attempt < _maxAttempts)
             {
-                await Task.Delay(DelayFor(attempt), cancellationToken).ConfigureAwait(false);
+                await Task.Delay(DelayFor(attempt), _timeProvider, cancellationToken).ConfigureAwait(false);
                 continue;
             }
             catch (TaskCanceledException) when (!cancellationToken.IsCancellationRequested && attempt < _maxAttempts)
             {
-                await Task.Delay(DelayFor(attempt), cancellationToken).ConfigureAwait(false);
+                await Task.Delay(DelayFor(attempt), _timeProvider, cancellationToken).ConfigureAwait(false);
                 continue;
             }
 
@@ -74,7 +74,7 @@ public sealed class AbacusReadRetryHandler : DelegatingHandler
             {
                 response.Dispose();
                 response = null;
-                await Task.Delay(DelayFor(attempt), cancellationToken).ConfigureAwait(false);
+                await Task.Delay(DelayFor(attempt), _timeProvider, cancellationToken).ConfigureAwait(false);
                 continue;
             }
 

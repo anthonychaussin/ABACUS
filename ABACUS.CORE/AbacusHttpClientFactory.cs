@@ -63,7 +63,11 @@ public static class AbacusHttpClientFactory
         ArgumentNullException.ThrowIfNull(options);
         options.Validate();
 
-        HttpMessageHandler handler = new HttpClientHandler();
+        // SocketsHttpHandler is the preferred handler on .NET: HTTP/2, connection pooling, and .NET 11 knobs.
+        HttpMessageHandler handler = new SocketsHttpHandler
+        {
+            PooledConnectionLifetime = TimeSpan.FromMinutes(2),
+        };
         if (options.RateLimitMaxRetries > 0)
         {
             handler = new AbacusRateLimitHandler(options.RateLimitMaxRetries, options.RateLimitBaseDelay)
