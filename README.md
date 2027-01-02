@@ -44,6 +44,7 @@ Voir [docs/getting-started.md](docs/getting-started.md).
 - `ABACUS.ProjectManagement` : projets, planification, tarifs et imputations.
 - `ABACUS.RealEstate` : gestion immobiliere.
 - `ABACUS.Salary` : paie et donnees salariales.
+- `ABACUS.ServiceManagement` : objets de service et éléments de checklist (V2026).
 - `ABACUS.Subscription` : abonnements aux changements et consommation d'evenements.
 - `ABACUS.UserDependentAuth` : autorisations liees a l'utilisateur.
 - `ABACUS.WebShop` : comptes acheteurs et flux webshop.
