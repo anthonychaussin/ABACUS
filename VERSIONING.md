@@ -22,12 +22,9 @@ This repository follows Semantic Versioning (SemVer): `MAJOR.MINOR.PATCH`.
 ## Branch and Release Flow
 
 1. Development occurs on regular feature branches.
-2. Publishing is triggered by a push to `master` (Trusted Publishing / OIDC — see `docs` guide in the project store, or Microsoft Learn «Trusted Publishing»).
-3. CI computes the package version as **`max(VersionPrefix, last_tag + patch)`** (SemVer order via `sort -V`):
-   - `VersionPrefix` comes from `Directory.Build.props` (bump it for intentional MINOR/MAJOR releases, e.g. `0.1.0`).
-   - `last_tag + patch` is the latest `vX.Y.Z` tag with the patch component incremented (e.g. `v0.0.5` → `0.0.6`).
-   - Example: `VersionPrefix=0.1.0` and last tag `v0.0.5` → publish **`0.1.0`** (not `0.0.6`).
-4. CI publishes NuGet artifacts with `NuGet/login` (OIDC temporary API key) then creates the matching release tag `vX.Y.Z` automatically.
+2. Publishing is triggered by publishing a GitHub release tagged `vX.Y.Z` (Trusted Publishing / OIDC — see `docs` guide in the project store, or Microsoft Learn «Trusted Publishing»).
+3. The package version is the release tag without its leading `v`. Choose the MAJOR, MINOR or PATCH increment when creating the release.
+4. A push to `master` only builds, tests and packs a verification build; nothing is published.
 5. Long-lived `NUGET_API_KEY` secrets are not used for push; only `NUGET_USER` (nuget.org profile name) is required for the OIDC exchange.
 
 ## Required Metadata Before Public Release
