@@ -6,6 +6,13 @@ on:
       - master
   workflow_dispatch:
 
+# One release at a time: the version is derived from the latest tag, so
+# concurrent runs would compute the same version. A running release is never
+# cancelled; of the pending runs, only the most recent one is kept.
+concurrency:
+  group: publish-nuget
+  cancel-in-progress: false
+
 jobs:
   publish:
     runs-on: ubuntu-latest
@@ -73,7 +80,43 @@ jobs:
           # variable NUGET_USER if the profile name ever changes.
           user: ${{ vars.NUGET_USER != '' && vars.NUGET_USER || 'anthonychaussin' }}
 
+      # Reserve the version before publishing, so that a rejected tag can never
+      # leave packages on NuGet whose version the next run would reuse.
+      - name: Tag release
+        run: |
+          set -euo pipefail
+          TAG="v${{ env.PACKAGE_VERSION }}"
+
+          if git rev-parse "$TAG" >/dev/null 2>&1; then
+            echo "Tag $TAG already exists"
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag "$TAG"
+
+          if OUTPUT="$(git push origin "$TAG" 2>&1)"; then
+            echo "$OUTPUT"
+            exit 0
+          fi
+          echo "$OUTPUT"
+
+          # GITHUB_TOKEN cannot tag a commit once a newer commit on the branch
+          # has changed a workflow file. The run queued for that commit will
+          # publish instead.
+          if [ "$GITHUB_EVENT_NAME" = "push" ] && [[ "$OUTPUT" == *'without `workflows` permission'* ]]; then
+            TIP="$(git ls-remote origin "$GITHUB_REF" | cut -f1)"
+            if [ -n "$TIP" ] && [ "$TIP" != "$GITHUB_SHA" ]; then
+              echo "::warning::$GITHUB_SHA is superseded by $TIP, which changes workflow files. Skipping this release."
+              echo "SKIP_PUBLISH=true" >> "$GITHUB_ENV"
+              exit 0
+            fi
+          fi
+          exit 1
+
       - name: Push to NuGet
+        if: env.SKIP_PUBLISH != 'true'
         env:
           NUGET_API_KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
         run: |
@@ -108,18 +151,3 @@ jobs:
               attempt=$((attempt + 1))
             done
           done
-
-      - name: Tag release
-        run: |
-          set -euo pipefail
-          TAG="v${{ env.PACKAGE_VERSION }}"
-
-          if git rev-parse "$TAG" >/dev/null 2>&1; then
-            echo "Tag $TAG already exists"
-            exit 0
-          fi
-
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git tag "$TAG"
-          git push origin "$TAG"
