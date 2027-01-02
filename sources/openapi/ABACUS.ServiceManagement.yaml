@@ -1,0 +1,62 @@
+openapi: 3.0.0
+info:
+  title: ABACUS Service Management API
+  version: 2026.0.0
+  description: V2026 Service and Contracts endpoints curated from the official Abacus API Hub.
+servers:
+  - url: /
+paths:
+  /ServiceObjectIssues:
+    get:
+      operationId: get_ServiceObjectIssues
+      responses:
+        '200':
+          description: OData collection
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ODataCollection' }
+  /ServiceObjectIssues(Id={id},IssueNumber={issueNumber}):
+    get:
+      operationId: get_ServiceObjectIssues_id_issueNumber
+      parameters:
+        - { $ref: '#/components/parameters/id' }
+        - { $ref: '#/components/parameters/issueNumber' }
+      responses:
+        '200':
+          description: Service-object issue
+          content:
+            application/json:
+              schema: { type: object, additionalProperties: true }
+  /ServiceObjectChecklistElements:
+    get:
+      operationId: get_ServiceObjectChecklistElements
+      responses:
+        '200':
+          description: OData collection
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ODataCollection' }
+  /ServiceObjectChecklistElements(Id={id},DefinitionId={definitionId}):
+    get:
+      operationId: get_ServiceObjectChecklistElements_id_definitionId
+      parameters:
+        - { $ref: '#/components/parameters/id' }
+        - { $ref: '#/components/parameters/definitionId' }
+      responses:
+        '200':
+          description: Service-object checklist element
+          content:
+            application/json:
+              schema: { type: object, additionalProperties: true }
+components:
+  parameters:
+    id: { name: id, in: path, required: true, schema: { type: string } }
+    issueNumber: { name: issueNumber, in: path, required: true, schema: { type: string } }
+    definitionId: { name: definitionId, in: path, required: true, schema: { type: string } }
+  schemas:
+    ODataCollection:
+      type: object
+      additionalProperties: true
+      properties:
+        value: { type: array, items: { type: object, additionalProperties: true } }
+        '@odata.nextLink': { type: string }
