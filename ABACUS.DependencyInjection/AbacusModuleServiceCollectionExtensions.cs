@@ -13,6 +13,7 @@ using ABACUS.ProductionPlanning;
 using ABACUS.ProjectManagement;
 using ABACUS.RealEstate;
 using ABACUS.Salary;
+using ABACUS.ServiceManagement;
 using ABACUS.Subscription;
 using ABACUS.UserDependentAuth;
 using ABACUS.WebShop;
@@ -46,6 +47,7 @@ public static class AbacusModuleServiceCollectionExtensions
         services.AddAbacusModuleClient<IWebShopClient, WebShopClient>();
         services.AddAbacusModuleClient<IHumanResourcesClient, HumanResourcesClient>();
         services.AddAbacusModuleClient<ISalaryClient, SalaryClient>();
+        services.AddAbacusModuleClient<IServiceManagementClient, ServiceManagementClient>();
         services.AddAbacusModuleClient<IProjectManagementClient, ProjectManagementClient>();
         services.AddAbacusModuleClient<IProductionPlanningClient, ProductionPlanningClient>();
         services.AddAbacusModuleClient<IDossierFileUploadClient, DossierFileUploadClient>();
